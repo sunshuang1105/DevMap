@@ -1,0 +1,35 @@
+.graph-search-maps { display: block; margin-top: 3px; font-size: .69rem; }
+.knowledge-filters { margin-top: 7px; flex-wrap: wrap; }
+.knowledge-find-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 10px; padding: 0 0 8px 8px; color: var(--muted); font-size: .75rem; }
+.knowledge-find-meta a { color: var(--accent-dark); padding: 2px 5px; border-radius: 4px; background: var(--accent-wash); }
+.knowledge-find-meta a:hover { text-decoration: underline; }
+.knowledge-overview-maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.knowledge-overview-maps .panel:hover { border-color: var(--accent); }
+.knowledge-overview-maps h2 { font-size: .98rem; }
+.knowledge-overview-maps p { margin: 7px 0; font-size: .813rem; color: var(--muted); }
+.flow-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+.flow-tabs button[aria-pressed="true"] { color: var(--accent-dark); background: var(--accent-wash); border-color: var(--accent-line); }
+.flow-board-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 9px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.flow-board-header h2 { display: flex; align-items: center; gap: 7px; font-size: 1.16rem; }
+.flow-board-header h2 svg { color: var(--accent); }
+.flow-board-header p, .flow-detail > p { color: var(--muted); font-size: .875rem; line-height: 1.65; margin-top: 6px; }
+.flow-columns { display: grid; grid-template-columns: minmax(190px, 265px) minmax(0, 1fr); gap: 18px; margin-top: 14px; }
+.flow-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.flow-steps li { position: relative; min-width: 0; }
+.flow-steps li:not(:last-child)::after { content: ""; position: absolute; bottom: -5px; left: 20px; height: 7px; border-left: 1px solid var(--accent-line); }
+.flow-steps button { display: flex; width: 100%; align-items: center; gap: 8px; padding: 5px 8px; color: var(--ink); background: var(--surface-soft); border: 1px solid transparent; border-radius: 7px; min-height: 40px; text-align: left; font-size: .82rem; }
+.flow-steps button:hover, .flow-steps button[aria-current="step"] { background: var(--accent-wash); border-color: var(--accent-line); }
+.flow-step-index { display: grid; place-items: center; flex: 0 0 auto; height: 24px; width: 24px; background: var(--accent-wash); color: var(--accent-dark); border-radius: 50%; font-size: .75rem; font-weight: 700; }
+.flow-steps small { display: block; font-size: .67rem; color: var(--accent-dark); margin-top: 2px; }
+.flow-branch button { padding-left: 18px; }
+.flow-detail { min-width: 0; }
+.flow-detail h3 { font-size: 1rem; }
+.flow-topic { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-top: 9px; }
+.flow-topic > div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.flow-topic > .topic-title-button { font-size: .92rem; }
+@media (max-width: 620px) {
+  .knowledge-overview-maps { grid-template-columns: 1fr; }
+  .flow-columns { grid-template-columns: 1fr; }
+  .flow-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow-steps li::after { display: none; }
+}

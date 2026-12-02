@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.local
+.npm-cache/
+.qa/
+dist-server/
+.devmap-data/
+.env
+.env.*
+!.env.example

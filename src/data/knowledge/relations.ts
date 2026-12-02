@@ -1,0 +1,31 @@
+import type { RelationType } from '../../types/graph'
+
+// Non-blocking knowledge connections. Execution order is kept in scenarios.
+export const crossRelations: [RelationType, string, string][] = [
+  ['USED_IN','axios','http'], ['RELATED_TO','request-response','spring-mvc'],
+  ['USED_IN','controller','service-layer'], ['USED_IN','service-layer','mapper-layer'], ['USED_IN','mapper-layer','mysql'],
+  ['USED_IN','file-transfer','controller'], ['COMPARE_WITH','file-transfer','node-upload'],
+  ['USED_IN','response-envelope','pinia'], ['USED_IN','reactivity','vue-update'],
+  ['USED_IN','forms','login'], ['USED_IN','login','password-hash'], ['USED_IN','bcrypt','password-hash'],
+  ['USED_IN','token','authentication'], ['USED_IN','rbac','endpoint-authz'], ['USED_IN','vue-router','permissions'],
+  ['USED_IN','mysql','database'], ['USED_IN','redis','cache-aside'], ['USED_IN','redis','redis-session'],
+  ['RELATED_TO','db-transaction','data-consistency'], ['USED_IN','cache-aside','cache-consistency'],
+  ['COMPARE_WITH','maven','npm'], ['COMPARE_WITH','pom','package-json'], ['COMPARE_WITH','gradle','maven'],
+  ['RELATED_TO','package-json','npm'], ['RELATED_TO','pom','maven'], ['USED_IN','vite','deploy'],
+  ['USED_IN','maven','jar'], ['USED_IN','docker','deploy'], ['USED_IN','nginx','reverse-proxy'],
+  ['USED_IN','ci-cd','deploy'], ['COMPARE_WITH','express','spring-mvc'],
+  ['COMPARE_WITH','express-routing','controller'], ['COMPARE_WITH','node-db','jdbc'],
+  ['COMPARE_WITH','postgresql','mysql'], ['COMPARE_WITH','mongodb','relational-db'],
+  ['COMPARE_WITH','oauth2','jwt'], ['COMPARE_WITH','authentication','authorization'],
+  ['COMPARE_WITH','crypto-vs-hash','password-hash'], ['COMPARE_WITH','permissions','endpoint-authz'],
+  ['RELATED_TO','async-errors','ai-streaming'], ['USED_IN','sse','ai-streaming'],
+  ['USED_IN','node-http','api-proxy'], ['USED_IN','spring-boot','api-proxy'], ['USED_IN','api-proxy','model-api'],
+  ['USED_IN','database','conversation-history'], ['USED_IN','embedding','vector-search'], ['USED_IN','vector-search','rag'],
+  ['USED_IN','tool-calling','agent-tools'], ['USED_IN','pinia','agent-status'], ['COMPARE_WITH','function-calling','tool-calling'],
+  ['PART_OF','maven-deps','maven'], ['PART_OF','spring-mvc','spring-framework'], ['PART_OF','innodb','mysql'],
+  ['PART_OF','ack','message-queue'], ['PART_OF','memory','computer-organization'], ['PART_OF','tls','https'],
+  ['PART_OF','primary-key','database-design'], ['PART_OF','structured-output','model-api'],
+  ['NEXT_STEP','mybatis','spring-pagination'], ['NEXT_STEP','spring-boot','actuator'],
+  ['NEXT_STEP','formdata','upload-security'], ['NEXT_STEP','system-diagram','disaster-recovery'],
+  ['NEXT_STEP','copy','react-state'],
+]
