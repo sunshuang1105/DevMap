@@ -31,7 +31,7 @@ export function useGraphExplorer(
   const permitted = computed(() => {
     if (!moduleId.value) return map.value.topicIds
     const group = map.value.groups.find(item => item.id === moduleId.value)
-    return new Set(group ? [...group.topicIds, ...(group.children ?? []).flatMap(item => item.topicIds)] : [])
+    return new Set(group ? [...map.value.paths].filter(([, paths]) => paths.some(path => path[0] === group.id)).map(([id]) => id) : [])
   })
   const matching = computed(() => store.topics.filter(topic =>
     permitted.value.has(topic.id) && (!scope?.value || scope.value.has(topic.id)) &&

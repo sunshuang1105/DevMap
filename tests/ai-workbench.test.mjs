@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 import { compatibleFixture, shutdown } from './helpers/compatibleFixture.mjs'
-const vite=await createServer({configFile:false,server:{middlewareMode:true,hmr:false},appType:'custom'})
+const vite=await createServer({configFile:false,cacheDir:'node_modules/.vite-test',server:{middlewareMode:true,hmr:false},appType:'custom'})
 after(()=>vite.close())
 const {createApp}=await vite.ssrLoadModule('/server/app.ts')
 const {readConfig}=await vite.ssrLoadModule('/server/ai/config.ts')
@@ -32,6 +32,37 @@ test('百炼 Qwen3.7 Plus 默认关闭思考，其他服务保留默认参数', 
   assert.equal(readConfig(env).thinking,false)
   assert.equal(readConfig({...env,AI_ENABLE_THINKING:'true'}).thinking,true)
   assert.equal(readConfig({...env,AI_BASE_URL:'https://example.com/v1'}).thinking,undefined)
+})
+
+test('按配置发送或省略模型输出长度参数',async t=>{
+  for (const [env,expected] of [
+    [{}, {max_completion_tokens:1000}],
+    [{AI_TOKEN_PARAMETER:'max_tokens'}, {max_tokens:1000}],
+    [{AI_TOKEN_PARAMETER:'omit'}, {}],
+  ]) {
+    const {call,state}=await setup(t,env)
+    const events=await parseEvents(call(lesson+'/generate',{mode:'quick'}))
+    assert.equal(events.at(-1).type,'done')
+    const {body}=state.requests[0]
+    const sent=Object.fromEntries(Object.entries(body).filter(([key])=>key==='max_tokens'||key==='max_completion_tokens'))
+    assert.deepEqual(sent,expected)
+  }
+})
+
+test('客户端教程和 Agent 导师请求携带独立教学指引，继续使用现有模型接口',async t=>{
+  const {call,state}=await setup(t)
+  const generated=await parseEvents(call('/knowledge/electron-ipc/lessons/generate',{mode:'quick'}))
+  assert.equal(generated.at(-1).type,'done')
+  const input=state.requests[0].body.messages.at(-1).content
+  assert.match(input,/电子|Electron IPC/)
+  assert.match(input,/线程或进程/)
+  assert.match(input,/electronjs.org/)
+  const conversation=await (await call('/ai/conversations',{topicId:'agent-loop'})).json()
+  const answer=await parseEvents(call('/ai/chat',{topicId:'agent-loop',conversationId:conversation.id,mode:'quick',
+    question:'模型和应用程序分别做什么？',selection:'受控工具调用'}))
+  assert.equal(answer.at(-1).type,'done')
+  assert(JSON.stringify(state.requests[1].body.messages).includes('宿主校验参数与权限'))
+  assert(JSON.stringify(state.requests[1].body.messages).includes('受控工具调用'))
 })
 test('模型配置保密、流式分块、按模式缓存、去重、重生成失败与删除',async t=>{
   const {call,state}=await setup(t)

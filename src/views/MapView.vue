@@ -3,8 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { BookOpen, ChevronDown, GitFork, Layers3, Network, X } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import { graphRelations } from '../data/graphRelations'
-import { knowledgeMaps, mapsForTopic, MAP_ROUTES, type MapId } from '../data/knowledge/mapDefinitions'
-import { TRACKS } from '../data/knowledge/registry'
+import { knowledgeMaps, mapsForTopic, MAP_GOALS, MAP_ROUTES, type MapId } from '../data/knowledge/mapDefinitions'
+import { knowledgeById, topicTracks, TRACKS } from '../data/knowledge/registry'
 import { useStudyPlan } from '../stores/studyPlan'
 import { useTheme } from '../stores/theme'
 import ThemeToggle from '../components/ThemeToggle.vue'
@@ -32,6 +32,10 @@ const study = useStudyPlan()
 const nav = useLearningNavigation()
 const navigationPriority = { P0:'目标核心', P1:'重要知识', P2:'进阶知识', P3:'拓展知识' }
 const map = computed(() => knowledgeMaps[(route.meta.mapId as MapId | undefined) ?? 'frontend'])
+const availableTracks = computed(() => {
+  const keys = new Set([...map.value.topicIds].flatMap(id => topicTracks(knowledgeById.get(id)!)))
+  return Object.entries(TRACKS).filter(([key]) => keys.has(key as keyof typeof TRACKS))
+})
 const selectedId = computed(() => typeof route.query.topic === 'string' ? route.query.topic : undefined)
 const plan = computed(() => study.plans.find(item => item.id === route.query.plan))
 const planTasks = computed(() => study.tasks.filter(task => task.planId === plan.value?.id))
@@ -61,12 +65,13 @@ const { query, moduleId, status, priority, relation, track, expanded, overview, 
 function pickSearch(id: string) {
   if (map.value.topicIds.has(id) && (!scope.value || scope.value.has(id))) chooseResult(id)
   else {
-    const target = mapsForTopic(id).find(item => item.id === map.value.id) ?? mapsForTopic(id)[0]
+    const maps = mapsForTopic(id)
+    const target = maps.find(item => item.id === map.value.id) ?? maps[0]
     if (target) void router.push({ name: MAP_ROUTES[target.id], query: { focus: id } })
   }
 }
 watch(() => map.value.id, id => {
-  nav.fallbackGoal = { frontend:'recruitment', backend:'java-intro', fullstack:'fullstack-intro' }[id]
+  nav.fallbackGoal = MAP_GOALS[id]
 }, { immediate:true })
 watch(() => route.query.view, value => {
   if (value === 'focus' || value === 'route' || value === 'explore') nav.mode = value
@@ -76,7 +81,7 @@ watch([selectedId, () => route.query.focus], ([selected, focusId], previous) => 
   if (id && store.byId.has(id)) nav.focusId = id
 }, { immediate:true })
 watch(() => [map.value.id, ...nav.result.openToday], () => {
-  if (plan.value) return
+  if (plan.value || map.value.id === 'client' || map.value.id === 'agent') return
   for (const id of nav.result.openToday) map.value.paths.get(id)?.[0].forEach(key=>expanded.value.add(key))
 }, { immediate:true })
 function changeMode(value: GraphMode) {
@@ -171,7 +176,7 @@ function clearFilters() {
         <div class="network-toolbar-filters">
           <GraphSearch v-model="query" :results="searchResults" @choose="pickSearch" />
           <label v-if="map.id !== 'frontend'" class="select-field"><select v-model="track" aria-label="技术路线">
-            <option value="">全部路线</option><option v-for="(label, code) in TRACKS" :key="code" :value="code">{{ label }}</option>
+            <option value="">全部路线</option><option v-for="[code,label] in availableTracks" :key="code" :value="code">{{ label }}</option>
           </select><ChevronDown :size="14" /></label>
           <label v-if="plan" class="select-field"><select :value="stage" aria-label="计划学习阶段" @change="changeStage">
             <option value="">全部阶段</option><option v-for="(label, code) in STAGES" :key="code" :value="code">{{ label }}</option>

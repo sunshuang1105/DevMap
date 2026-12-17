@@ -1,5 +1,8 @@
+import { expansionLessons } from './knowledge/expansionLessons'
+
 // Text written for DevMap. Kept separately from model-generated lessons.
 export const localLessons:Record<string,string> = {
+  ...expansionLessons,
   'html-document': `## 一句话理解
 HTML 文档结构告诉浏览器哪些信息用来解释网页，哪些内容应该出现在网页里。可以把它看成写给浏览器的一份页面说明。
 

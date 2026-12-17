@@ -2,7 +2,7 @@ import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 
-const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+const server = await createServer({ cacheDir: 'node_modules/.vite-test', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 after(() => server.close())
 const load = path => server.ssrLoadModule('/src/' + path + '.ts')
 const { buildRoute } = await load('engines/routeEngine')

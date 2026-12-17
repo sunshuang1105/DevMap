@@ -24,6 +24,10 @@ const prerequisites = (id:string) => [...(nav.prepared.parents.get(id) ?? [])].m
 <template>
   <section class="route-map learn-surface" aria-label="阶段学习路线">
     <header class="learn-view-head"><div><h2>{{ nav.route.label }}</h2><p>按阶段推进。可提前浏览任意主题，也可并行推进独立分支。</p></div><span><Flag :size="16" /> 从第一个阶段开始</span></header>
+    <div v-if="nav.route.project" class="learn-message">
+      <p><strong>实践项目</strong> {{ nav.route.project }}</p>
+      <RouterLink class="nav-action" :to="{name:'study-plan',query:{goal:nav.goalId}}">按此路线生成计划</RouterLink>
+    </div>
     <p v-if="nav.result.error" class="learn-message" role="alert">{{ nav.result.error }}</p>
     <div class="route-lanes">
       <ol class="route-main">
@@ -31,7 +35,7 @@ const prerequisites = (id:string) => [...(nav.prepared.parents.get(id) ?? [])].m
           <ArrowDown v-if="index" class="route-connector" :size="18" aria-hidden="true" />
           <button class="route-stage-toggle" :aria-expanded="expanded.has(stage.id)" @click="toggle(stage.id)">
             <span class="route-number">{{ stage.id.padStart(2,'0') }}</span>
-            <span><strong>{{ stage.title }}</strong><small>{{ stage.goal }}</small></span>
+            <span><strong>{{ stage.title }}</strong><small v-if="stage.goal!==stage.criteria">{{ stage.goal }}</small></span>
             <span class="route-stage-status"><b v-if="nav.currentStage?.id===stage.id">当前阶段</b><Check v-else-if="stage.total && stage.done===stage.total" :size="17" aria-label="阶段已完成" /> {{ stage.done }}/{{ stage.total }}</span>
           </button>
           <div v-if="expanded.has(stage.id)" class="route-stage-content">

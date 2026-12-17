@@ -11,6 +11,7 @@ export const DOMAIN = {
   'computer-science': '计算机科学基础', frontend: '前端开发', backend: '后端开发', network: '网络与通信',
   database: '数据库与存储', architecture: '系统设计与软件架构', devops: 'DevOps 与部署运维',
   security: '软件安全', 'software-engineering': '软件工程与质量保障', ai: 'AI 应用开发',
+  client: '客户端开发', agent: 'AI Agent 开发',
 } as const
 export type KnowledgeDomain = keyof typeof DOMAIN
 export interface KnowledgeModule {

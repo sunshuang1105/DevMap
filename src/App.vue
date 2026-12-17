@@ -12,13 +12,13 @@ const router = useRouter()
 const store = useLearning()
 const selected = computed(() => typeof route.query.topic === 'string' ? store.byId.get(route.query.topic) : undefined)
 let opener: HTMLElement | undefined
-async function select(id?: string, section?: 'notes') {
+async function select(id?: string, section?: 'notes' | 'tutor') {
   const query = { ...route.query }
   if (id) {
     if (!selected.value && document.activeElement instanceof HTMLElement) opener = document.activeElement
     query.topic = id
   } else delete query.topic
-  if (section === 'notes') query.section = section
+  if (section) query.section = section
   else delete query.section
   await router.replace({ query })
   if (!id) {
@@ -40,6 +40,6 @@ async function select(id?: string, section?: 'notes') {
     </RouterView>
   </AppShell>
   <Teleport :to="graphFullscreenTarget ?? 'body'">
-    <TopicDrawer v-if="selected" :topic="selected" :focus-notes="route.query.section === 'notes'" @select="select" @close="select()" />
+    <TopicDrawer v-if="selected" :topic="selected" :initial-tab="route.query.section === 'notes' ? 'notes' : route.query.section === 'tutor' ? 'tutor' : undefined" @select="select" @close="select()" />
   </Teleport>
 </template>

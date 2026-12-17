@@ -1,7 +1,7 @@
 import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
-const server = await createServer({ server:{middlewareMode:true,hmr:false}, appType:'custom' })
+const server = await createServer({ cacheDir:'node_modules/.vite-test', server:{middlewareMode:true,hmr:false}, appType:'custom' })
 after(()=>server.close())
 const load = path=>server.ssrLoadModule('/src/' + path + '.ts')
 const { knowledgeById } = await load('data/knowledge/registry')
@@ -21,7 +21,7 @@ function fixture(data = {}) {
   return { topics, route, record, simulate }
 }
 
-test('八个目标引用真实知识，阶段内去重且 Java 与 Node 分支可独立学习',()=>{
+test('学习目标引用真实知识，阶段内去重且 Java 与 Node 分支可独立学习',()=>{
   for (const item of navigationRoutes) for (const branch of ['java','node']) {
     const route = configuredRoute(item.id,branch,['http','ref'])
     const result = prepareNavigation(route,knowledgeById,graphRelations)
@@ -40,6 +40,24 @@ test('八个目标引用真实知识，阶段内去重且 Java 与 Node 分支�
   assert(front.stages.some(item=>item.parallel && item.ids.includes('time-complexity')))
   assert.equal(front.priority('closure'),'P0')
   assert.equal(prepareNavigation(configuredRoute('node-api','node',[]),knowledgeById,graphRelations).priority('closure'),'P3')
+})
+
+test('客户端平台分支以及 Agent 专项各自生成计划顺序，不带入无关框架',()=>{
+  const mobile = ['client-android','client-ios','client-react-native','client-flutter']
+  const families = ['client-android','client-ios','client-react-native','client-flutter','client-tauri']
+  for (const id of mobile) {
+    const route = configuredRoute(id,'java',[])
+    const result = prepareNavigation(route,knowledgeById,graphRelations)
+    assert(result.assigned.size && route.project)
+    assert([...result.assigned.keys()].some(key => knowledgeById.get(key).moduleId === id),id)
+    assert(![...result.assigned.keys()].some(key => families.filter(family => family!==id).includes(knowledgeById.get(key).moduleId)),id)
+  }
+  for (const id of ['agent-from-chat','agent-coding','agent-personal']) {
+    const route = configuredRoute(id,'java',[])
+    const result = prepareNavigation(route, knowledgeById, graphRelations)
+    assert(result.scope.has('agent-loop') && !result.scope.has('langgraph'), id)
+    assert(result.assigned.size > 10 && route.project, id)
+  }
 })
 
 test('概览独立计数，必要的间接前置优先推荐，之后推进下一步',()=>{

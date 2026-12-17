@@ -44,7 +44,8 @@ export function compatibleProvider(config:AIConfig):Provider {
       const response = await fetch(config.endpoint!, {
         method:'POST', signal:callSignal, redirect:'error',
         headers:{Authorization:'Bearer ' + config.key,'Content-Type':'application/json'},
-        body:JSON.stringify({model:config.model,messages,[config.tokenParameter]:maxOutput,temperature:config.temperature,stream,
+        body:JSON.stringify({model:config.model,messages,temperature:config.temperature,stream,
+          ...(config.tokenParameter ? {[config.tokenParameter]:maxOutput} : {}),
           enable_thinking:config.thinking,
           ...(stream && config.streamUsage ? {stream_options:{include_usage:true}} : {})}),
       })

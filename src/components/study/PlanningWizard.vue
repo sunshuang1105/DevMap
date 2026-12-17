@@ -11,13 +11,15 @@ import type { Priority } from '../../types/knowledge'
 import type { StudyPlan } from '../../types/studyPlan'
 import { buildRoute, reviewForm } from '../../engines/routeEngine'
 import { scheduleRoute } from '../../engines/scheduleEngine'
+import { navigationRoutes } from '../../data/learningRoutes'
+import { prepareNavigation } from '../../engines/navigationEngine'
 import type { AIPlanProposal } from '../../services/aiPlannerService'
 import ScheduleFields from './ScheduleFields.vue'
 import PlanningPreview from './PlanningPreview.vue'
 import StudyDialog from './StudyDialog.vue'
 import StudyTopicPicker from './StudyTopicPicker.vue'
 
-const props = defineProps<{ plan?: StudyPlan; moveDay?: string; proposal?: AIPlanProposal }>()
+const props = defineProps<{ plan?: StudyPlan; moveDay?: string; proposal?: AIPlanProposal; goalId?: string }>()
 const emit = defineEmits<{ close: [] }>()
 const learning = useLearning()
 const store = useStudyPlan()
@@ -25,7 +27,7 @@ const today = localDate()
 const previous = props.plan?.planning
 const currentTasks = computed(() => store.tasks.filter(item => item.planId === props.plan?.id))
 const start = props.plan && props.plan.startDate > today ? props.plan.startDate : today
-const goal = ref('custom')
+const goal = ref(PLANNING_GOALS.some(item => item.id === props.goalId) ? props.goalId! : 'custom')
 const label = ref(previous?.request.label ?? props.plan?.name ?? (props.proposal ? 'AI 建议学习路线' : ''))
 const initialIds = previous?.request.targetIds ?? props.plan?.topicIds ?? []
 const targetIds = ref([...new Set([...initialIds, ...(props.proposal?.recommendedTopicIds ?? [])])])
@@ -55,19 +57,22 @@ const error = ref('')
 const accepted = ref(false)
 const saving = ref(false)
 const selectedGoal = computed(() => PLANNING_GOALS.find(item => item.id === goal.value)!)
-watch(goal, () => {
+function applyGoal() {
   const chosen = selectedGoal.value
   label.value = chosen.id === 'custom' ? '' : chosen.name
   moduleIds.value = [...(chosen.moduleIds ?? [])]
   targetIds.value = [...(chosen.topicIds ?? [])]
   mode.value = chosen.mode
   excluded.value = []
-  preferredOrder.value = []
+  const route = navigationRoutes.find(item => item.id === chosen.id && item.project)
+  preferredOrder.value = route ? [...prepareNavigation(route,learning.byId,graphRelations).assigned.keys()] : []
   priorities.value = Object.fromEntries(learning.topics.flatMap(topic => {
     const recommended = goalPriority(chosen.id, topic)
     return recommended !== topic.priority ? [[topic.id, recommended]] : []
   }))
-})
+}
+watch(goal, applyGoal)
+if (goal.value !== 'custom') applyGoal()
 function addTopic() {
   if (picked.value && !targetIds.value.includes(picked.value)) targetIds.value.push(picked.value)
   picked.value = ''

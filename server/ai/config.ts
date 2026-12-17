@@ -22,6 +22,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
   const qwenPlusOnModelStudio = endpoint?.hostname.endsWith('.maas.aliyuncs.com') && /^qwen3\.7-plus(?:-|$)/.test(model ?? '')
   const thinking = env.AI_ENABLE_THINKING === 'true' ? true : env.AI_ENABLE_THINKING === 'false' || qwenPlusOnModelStudio ? false : undefined
   const maxOutput = integer(env.AI_MAX_OUTPUT_TOKENS, 2600, 128, 16000)
+  const tokenParameter = env.AI_TOKEN_PARAMETER === 'omit' ? undefined :
+    env.AI_TOKEN_PARAMETER === 'max_tokens' ? 'max_tokens' : 'max_completion_tokens'
   const temperature = env.AI_TEMPERATURE?.trim() ? Number(env.AI_TEMPERATURE) : undefined
   const defaults:AISettings = {
     maxOutput, dailyCalls:integer(env.AI_DAILY_CALLS, 25, 1, 1000),
@@ -32,7 +34,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     port:integer(env.DEVMAP_API_PORT,8787,1024,65535), dbPath:resolve(env.DEVMAP_DB_PATH || '.devmap-data/learning.sqlite'),
     timeout:integer(env.AI_TIMEOUT_MS,90000,1000,300000), stream:flag(env.AI_STREAM,true),
     streamUsage:flag(env.AI_STREAM_USAGE,true), thinking,
-    tokenParameter: env.AI_TOKEN_PARAMETER === 'max_tokens' ? 'max_tokens' : 'max_completion_tokens',
+    tokenParameter,
     temperature: temperature !== undefined && Number.isFinite(temperature) && temperature >= 0 && temperature <= 2 ? temperature : undefined,
     concurrency: integer(env.AI_CONCURRENCY,2,1,10), rate:integer(env.AI_PER_MINUTE,10,1,100),
   }

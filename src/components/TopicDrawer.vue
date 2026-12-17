@@ -17,7 +17,7 @@ const TutorWorkspace=defineAsyncComponent(()=>import('./knowledge/workbench/Tuto
 const ExerciseWorkspace=defineAsyncComponent(()=>import('./knowledge/workbench/ExerciseWorkspace.vue'))
 const MarkdownContent=defineAsyncComponent(()=>import('./knowledge/workbench/MarkdownContent.vue'))
 const WorkbenchFeedback=defineAsyncComponent(()=>import('./knowledge/workbench/WorkbenchFeedback.vue'))
-const props=defineProps<{topic:Topic;focusNotes?:boolean}>()
+const props=defineProps<{topic:Topic;initialTab?:'notes'|'tutor'}>()
 const emit=defineEmits<{select:[id:string];close:[]}>()
 const store=useLearning()
 const navigation=useLearningNavigation()
@@ -96,9 +96,9 @@ function ask(question:string,selection:string) {
 }
 async function focusHeading() {
   message.value=''
-  if (props.focusNotes) switchTab('notes')
+  if (props.initialTab) switchTab(props.initialTab)
   await nextTick()
-  if (props.focusNotes) textarea.value?.focus()
+  if (props.initialTab==='notes') textarea.value?.focus()
   else { panel.value?.scrollTo(0,0);heading.value?.focus({preventScroll:true}) }
 }
 onMounted(focusHeading)
@@ -109,7 +109,7 @@ watch(()=>props.topic.id,()=>{
   tab.value='lesson'
   void focusHeading()
 })
-watch(()=>props.focusNotes,()=>void focusHeading())
+watch(()=>props.initialTab,()=>void focusHeading())
 </script>
 
 <template>
@@ -152,6 +152,10 @@ watch(()=>props.focusNotes,()=>void focusHeading())
         <LessonWorkspace :key="topic.id+':'+mode" :topic-id="topic.id" :mode="mode" :stage="stage" :active="tab==='lesson'"
           @mode="mode=$event" @ask="ask" @note="append">
           <details class="workbench-support"><summary>知识摘要与学习要点</summary><p>{{topic.description}}</p><ul><li v-for="item in topic.content" :key="item">{{item}}</li></ul></details>
+          <details v-if="context.references.length" class="workbench-support">
+            <summary>官方资料与版本</summary>
+            <ul><li v-for="item in context.references" :key="item.url"><a :href="item.url" target="_blank" rel="noopener noreferrer">{{item.title}}</a></li></ul>
+          </details>
         </LessonWorkspace>
         <WorkbenchFeedback :key="topic.id" :topic-id="topic.id" :stage="stage" @select="emit('select',$event)" />
         <details class="workbench-support"><summary>前置与关联知识</summary>

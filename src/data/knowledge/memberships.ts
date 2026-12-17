@@ -1,4 +1,5 @@
 import type { KnowledgeDomain, KnowledgeModule } from '../../types/knowledge'
+import { agentModules, clientModules } from './expansion'
 
 export const backendShared: Record<string, string[]> = {
   'be-base': ['http','https','dns','tcp-udp'],
@@ -32,5 +33,7 @@ export function sectorSpecs(frontendModules: readonly KnowledgeModule[]): Sector
     { domain: 'security', color: '#a15777', icon: 'Shield', modules: ['secure-engineering','auth'], shared: ['https','xss','csrf','cors','cookie','sql-injection-defense','permissions'], groupTitle: '传输与应用防护' },
     { domain: 'software-engineering', color: '#507953', icon: 'FolderKanban', modules: ['software-quality'], shared: ['requirements','modular','design-patterns','unit-testing','integration-test','api-testing','api-test-automation','api-docs','junit','mockito','playwright','eslint','prettier'], groupTitle: '规范、协作与测试' },
     { domain: 'ai', color: '#8d5aac', icon: 'Sparkles', modules: ['llm','rag','agent','ai-quality'], shared: ['sse','api-proxy','api-key','object-storage'], groupTitle: '应用基础设施' },
+    { domain: 'client', color: '#387d77', icon: 'Layers3', modules: clientModules.map(item => item.id) },
+    { domain: 'agent', color: '#7961a7', icon: 'Sparkles', modules: agentModules.map(item => item.id) },
   ]
 }

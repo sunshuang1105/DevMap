@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { BookOpen, CalendarPlus, Copy, GitBranch, MapPin } from 'lucide-vue-next'
+import { BookOpen, CalendarPlus, Copy, GitBranch, MapPin, MessageCircle } from 'lucide-vue-next'
 import { useLearning } from '../stores/learning'
 import { scenarios } from '../data/knowledge/scenarios'
 import { mapsForTopic, MAP_ROUTES } from '../data/knowledge/mapDefinitions'
@@ -9,7 +9,7 @@ import { copyPrompt } from '../utils/copyPrompt'
 import StudyDialog from '../components/study/StudyDialog.vue'
 import TaskEditor from '../components/study/TaskEditor.vue'
 
-const emit = defineEmits<{ select: [id: string] }>()
+const emit = defineEmits<{ select: [id: string, section?: 'tutor'] }>()
 const learning = useLearning()
 const scenarioId = ref(scenarios[0].id)
 const index = ref(0)
@@ -27,7 +27,8 @@ function selectScenario(id: string) {
 }
 function location(id: string) {
   const maps = mapsForTopic(id)
-  return { name: MAP_ROUTES[(maps.find(map => map.id !== 'fullstack') ?? maps[0]).id], query: { focus: id } }
+  const target = maps.find(map => map.id === scenario.value.map) ?? maps.find(map => map.id !== 'fullstack') ?? maps[0]
+  return { name: MAP_ROUTES[target.id], query: { focus: id } }
 }
 function showPrompt(text: string) {
   feedback.value = ''
@@ -39,7 +40,7 @@ function combinedPrompt() {
   return '你是全栈导师。请按步骤讲解「' + data.title + '」，先解释整体数据流、边界和失败分支，再逐步用最小代码或配置验证。每步先提问，等我尝试后再反馈。\n\n' +
     data.intro + '\n\n' + data.steps.map((item, i) => (i + 1) + '. ' + item.title + (item.branch ? '（' + item.branch + '）' : '') + '：' +
       item.description + ' 对应：' + item.topicIds.map(id => learning.byId.get(id)?.title).join('、')).join('\n') +
-    '\n\n请标出可选组件、真实依赖、输入输出和状态变化，最后给一个结合前端、后端与存储的练习。'
+    '\n\n请标出可选组件、真实依赖、输入输出和状态变化，最后给一道能验证本流程的练习。'
 }
 async function copyTopic(id: string) {
   const topic = learning.byId.get(id)
@@ -77,6 +78,7 @@ async function copyDraft() {
             <button class="topic-title-button" @click="emit('select', id)"><BookOpen :size="16" /> {{ learning.byId.get(id)?.title }}</button>
             <div>
               <RouterLink class="study-button" :to="location(id)"><MapPin :size="15" />定位图谱</RouterLink>
+              <button class="study-button" @click="emit('select', id, 'tutor')"><MessageCircle :size="15" />向 AI 导师提问</button>
               <button class="study-button" @click="copyTopic(id)"><Copy :size="15" />复制 AI 提示词</button>
               <button class="study-button" @click="adding = id"><CalendarPlus :size="15" />加入学习计划</button>
             </div>

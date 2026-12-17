@@ -6,13 +6,15 @@ DevMap 是一个本地运行的学习工具。你可以在知识图谱里查看�
 
 | 功能 | 入口 | 用途 |
 | --- | --- | --- |
-| 知识图谱 | `#/map`、`#/backend-map`、`#/fullstack-map` | 展开知识簇、搜索节点、查看依赖，在全局探索、阶段路线和专注学习之间切换 |
+| 知识图谱 | `#/map`、`#/backend-map`、`#/client-map`、`#/agent-map`、`#/fullstack-map` | 展开知识簇、搜索节点、查看依赖，在全局探索、阶段路线和专注学习之间切换 |
 | 知识清单与统计 | `#/topics`、`#/overview`、`#/progress`、`#/activity` | 按条件筛选知识点，查看掌握进度与学习记录 |
-| 系统运行流程 | `#/system-flow` | 按业务步骤查看登录、列表查询、文件上传、AI 流式对话、缓存查询和网站部署 |
+| 系统运行流程 | `#/system-flow` | 查看 Web 全栈业务、Electron 文件读取、移动端登录、Agent 工具调用与任务流、MCP、Coding Agent 及 RAG 问答 |
 | 学习计划 | `#/study-plan` | 创建计划、按可用时间排期、查看今日任务、记录反馈和安排复习 |
 | AI 用量与设置 | `#/ai-settings` | 查看模型配置状态、用量和每日预算，控制自动生成及深度讲解 |
 
 点击任意知识点可打开**知识学习工作台**。其中有四种讲解模式（快速概览、系统讲解、深度学习、面试专项），还可选中文本向导师追问、生成练习并将回答或错题追加到 Markdown 笔记。完成任务时可单独选择是否更新知识掌握状态。右上角可以切换全站深浅主题。
+
+客户端提供 Electron、Tauri、Android、iOS、React Native 和 Flutter 路线。Agent 开发提供从聊天到 Agent、Coding Agent 和个人自动化助手路线。在「学习路线」页面可直接按该路线生成计划。两张地图共享通用节点及其学习状态；版本敏感的知识可在工作台的「官方资料与版本」核对适用范围。
 
 ## 本地启动
 
@@ -36,7 +38,7 @@ npm.cmd run dev
 
 浏览器打开 [DevMap 开发地址](http://127.0.0.1:5173/)。端口被占用时，以终端实际输出为准。Vite 将同源 `/api` 请求代理给本机 Express。后端源码修改后，重启 `dev:api` 重新构建并加载。
 
-初次体验可以先启动前端，使用图谱、计划与笔记。启动 API 但尚未填写模型配置时，AI 页面会提示模型未配置。打开「HTML 文档结构」仍可阅读项目附带的教程。
+初次体验可以先启动前端，使用图谱、计划与笔记。启动 API 但尚未填写模型配置时，AI 页面会提示模型未配置。「HTML 文档结构」「Electron IPC 通信」「Tool Calling」「Agent Loop」等节点有内置教程。
 
 ### 配置模型
 
@@ -54,7 +56,7 @@ Copy-Item .env.example .env
 
 保存后重启 API，在「AI 用量与设置」查看配置状态，再打开一个知识点验证讲解。配置状态表示后端已读取配置，生成成功后才能确认模型连通。密钥和本地数据库目录均已列入 Git 忽略规则。
 
-- 若供应商要求 `max_tokens`，设置 `AI_TOKEN_PARAMETER=max_tokens`。若流式接口无法返回用量，设置 `AI_STREAM_USAGE=false`。用 `AI_STREAM=false` 可改为完整响应。
+- 设置 `AI_TOKEN_PARAMETER=omit` 可省略请求中的输出长度参数，由供应商决定输出上限。此时「最大输出」只用于本地预算预估。若供应商要求 `max_tokens`，设置 `AI_TOKEN_PARAMETER=max_tokens`。若流式接口无法返回用量，设置 `AI_STREAM_USAGE=false`。用 `AI_STREAM=false` 可改为完整响应。
 - `AI_ENABLE_THINKING` 可覆盖支持该参数的模型设置。留空时，DevMap 对百炼业务空间的 `qwen3.7-plus` 默认关闭思考模式，给短讲解留出正文输出空间。
 - 自动生成、最大输出、每日调用次数和 Token 预算可在「AI 用量与设置」调整。已知用量采用供应商返回的数据，未知用量按预留额度计入本地预算。实际费用以供应商账单为准。
 

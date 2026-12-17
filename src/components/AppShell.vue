@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Activity, BookOpen, CalendarDays, ChartNoAxesColumnIncreasing, ChevronRight, CodeXml, Database, GitBranch, LayoutDashboard, Map, Menu, Network, Sparkles, X } from 'lucide-vue-next'
+import { Activity, Bot, BookOpen, CalendarDays, ChartNoAxesColumnIncreasing, ChevronRight, CodeXml, Database, GitBranch, LayoutDashboard, Map, Menu, MonitorSmartphone, Network, Sparkles, X } from 'lucide-vue-next'
 import { useLearning } from '../stores/learning'
 import { graphFullscreenTarget } from '../composables/useGraphFullscreen'
 import ThemeToggle from './ThemeToggle.vue'
@@ -13,6 +13,8 @@ const links = [
   { name: 'overview', title: '首页概览', icon: LayoutDashboard },
   { name: 'map', title: '前端知识图谱', icon: Map },
   { name: 'backend-map', title: '后端知识图谱', icon: Database },
+  { name: 'client-map', title: '客户端开发知识图谱', icon: MonitorSmartphone },
+  { name: 'agent-map', title: 'Agent 开发知识图谱', icon: Bot },
   { name: 'fullstack-map', title: '全栈知识图谱', icon: Network },
   { name: 'system-flow', title: '系统运行流程', icon: GitBranch },
   { name: 'topics', title: '知识清单', icon: BookOpen },

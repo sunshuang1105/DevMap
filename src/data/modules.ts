@@ -1,5 +1,6 @@
 import type { KnowledgeModule } from '../types/knowledge'
 import { backendModules, sharedModules } from './knowledge/moduleDefinitions'
+import { expansionModules } from './knowledge/expansion'
 
 export const frontendModules: KnowledgeModule[] = [
   { id: 'js', title: 'JavaScript 基础', color: '#7355d9', icon: 'Braces', description: '语言语义、对象模型与函数' },
@@ -12,4 +13,4 @@ export const frontendModules: KnowledgeModule[] = [
   { id: 'algo', title: '算法与数据结构', color: '#b05280', icon: 'Network', description: '数据结构、复杂度与解题方法' },
   { id: 'practice', title: '项目实践与工程能力', color: '#956b39', icon: 'FolderKanban', description: '项目设计、测试与上线' },
 ]
-export const modules = [...frontendModules, ...backendModules, ...sharedModules]
+export const modules: KnowledgeModule[] = [...frontendModules, ...backendModules, ...sharedModules, ...expansionModules]

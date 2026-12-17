@@ -1,14 +1,13 @@
 import { modules } from '../data/modules'
 import { graphRelations } from '../data/graphRelations'
+import { domainTeaching } from '../data/knowledge/teachingProfiles'
 import type { Topic } from '../types/knowledge'
 import { generateAiPrompt } from './aiPrompt'
 import type { AiPromptTemplate } from '../data/aiPromptTemplates'
 
 function teaching(topic: Topic) {
-  if (['llm','rag','agent','ai-quality'].includes(topic.moduleId)) return {
-    exampleLanguage: 'JavaScript、TypeScript、Java 或 Python 的代码示例',
-    teachingContext: '从应用服务、模型、存储和前端之间的数据流切入。根据当前主题解释上下文管理、权限边界、增量输出或工具执行。涉及模型能力时以实际接口文档为准。',
-  }
+  const profile = domainTeaching(topic)
+  if (profile) return profile
   if (['mysql','storage-products','redis'].includes(topic.moduleId)) return {
     exampleLanguage: topic.moduleId === 'redis' ? 'Redis 命令和调用代码示例' : 'SQL 或相应数据库查询示例',
     teachingContext: '用小型样例表或键值说明读写路径。逐步核对查询结果、数据变化和一致性，验证写入时使用练习数据。',
@@ -41,5 +40,5 @@ export function topicLearningContext(topic: Topic, topics: readonly Topic[], byI
     relatedTopics: [...nextTopics, ...recommendedTopics].map(item => item.title),
     difficulty: topic.difficulty, priority: topic.priority, ...teaching(topic),
   }, template)
-  return { module, prerequisites, nextTopics, recommendedTopics, prompt }
+  return { module, prerequisites, nextTopics, recommendedTopics, prompt, references:domainTeaching(topic)?.references ?? [] }
 }

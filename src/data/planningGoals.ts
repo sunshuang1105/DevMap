@@ -1,5 +1,6 @@
 import type { Priority, Topic } from '../types/knowledge'
 import type { RouteRequest } from '../types/planning'
+import { expansionRoutes } from './expansionRoutes'
 
 type Goal = { id: string; name: string; category: string; moduleIds?: string[]; topicIds?: string[]; mode: RouteRequest['practiceMode'] }
 export const PLANNING_GOALS: Goal[] = [
@@ -27,6 +28,8 @@ export const PLANNING_GOALS: Goal[] = [
   { id: 'ai-fullstack', name: 'AI 全栈应用开发', category: '全栈路线', topicIds: ['ts-basics','react-fn','api-proxy','ai-streaming','conversation-history','tool-calling','rag','ai-safety','deploy'], mode: 'project' },
   { id: 'ops', name: '网站部署与运维', category: '全栈路线', topicIds: ['linux','nginx','ssl-certificate','docker','docker-compose','ci-cd','health-check','monitoring','rollback'], mode: 'project' },
   { id: 'system-design', name: '系统设计基础', category: '全栈路线', moduleIds: ['system-design'], topicIds: ['monolith','load-balancing','message-queue'], mode: 'balanced' },
+  ...expansionRoutes.map(route => ({ id:route.id, name:route.label, category:route.category,
+    topicIds:[...new Set(route.stages.filter(stage => !stage.overview).flatMap(stage => stage.ids))], mode:'project' as const })),
   { id: 'custom', name: '自定义学习目标', category: '自定义知识点集合', mode: 'balanced' },
 ]
 const profiles: Record<string, Partial<Record<Priority, { modules?: string[]; ids?: string[] }>>> = {
@@ -49,6 +52,12 @@ const profiles: Record<string, Partial<Record<Priority, { modules?: string[]; id
   },
 }
 export function goalPriority(goalId: string, topic: Topic): Priority {
+  const expandedGoal = expansionRoutes.find(route => route.id === goalId)
+  if (expandedGoal) {
+    if (expandedGoal.stages.some(stage => !stage.overview && stage.ids.includes(topic.id))) return 'P0'
+    if (expandedGoal.stages[0].ids.includes(topic.id)) return 'P1'
+    return topic.priority === 'P3' ? 'P3' : 'P2'
+  }
   const profile = profiles[goalId]
   if (!profile) return topic.priority
   for (const [priority, rule] of Object.entries(profile)) {

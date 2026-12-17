@@ -18,6 +18,7 @@ export interface NavigationStage {
 export interface NavigationRoute {
   id: string
   label: string
+  project?: string
   stages: NavigationStage[]
 }
 export interface NavigationRecord {

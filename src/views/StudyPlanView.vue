@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { CalendarDays, CalendarPlus, CheckCircle2, Clock3, Plus } from 'lucide-vue-next'
 import { useStudyPlan } from '../stores/studyPlan'
 import type { StudyPlan, StudyTask } from '../types/studyPlan'
@@ -21,16 +22,22 @@ import AIPlannerPanel from '../components/study/AIPlannerPanel.vue'
 import StudyDataTools from '../components/study/StudyDataTools.vue'
 import type { AIPlanProposal } from '../services/aiPlannerService'
 import '../assets/planner.css'
-import { knowledgeMaps } from '../data/knowledge/mapDefinitions'
+import { knowledgeMaps, MAP_ROUTES } from '../data/knowledge/mapDefinitions'
+import { PLANNING_GOALS } from '../data/planningGoals'
 
 const emit = defineEmits<{ select: [id: string] }>()
 const store = useStudyPlan()
+const route = useRoute()
+const router = useRouter()
 const today = localDate()
 const selectedDate = ref(today)
 const todayHeading = ref<HTMLElement>()
 const planEditor = ref<{ plan?: StudyPlan }>()
 const taskEditor = ref<{ date?: string; task?: StudyTask; postpone?: boolean; topicId?: string }>()
-const wizard = ref<{ plan?: StudyPlan; moveDay?: string; proposal?: AIPlanProposal }>()
+const wizard = ref<{ plan?: StudyPlan; moveDay?: string; proposal?: AIPlanProposal; goalId?: string }>()
+watch(() => route.query.goal, goalId => {
+  if (typeof goalId === 'string' && PLANNING_GOALS.some(goal => goal.id === goalId)) wizard.value = { goalId }
+}, { immediate:true })
 const calendar = ref<'week' | 'month'>('week')
 const completing = ref<StudyTask>()
 const deleting = ref<{ plan?: StudyPlan; task?: StudyTask }>()
@@ -42,8 +49,11 @@ const dayTasks = computed(() => tasks.value.filter(task => task.date === selecte
 const todayDone = computed(() => todayTasks.value.filter(task => task.status === 'completed').length)
 const todayMinutes = computed(() => todayTasks.value.reduce((total, task) => total + task.estimatedMinutes, 0))
 const editable = computed(() => store.writable && !store.busy)
-const planMapRoute = computed(() => [...(selected.value?.topicIds ?? []), ...tasks.value.map(task => task.topicId)]
-  .some(id => !knowledgeMaps.frontend.topicIds.has(id)) ? 'fullstack-map' : 'map')
+const planMapRoute = computed(() => {
+  const ids = [...(selected.value?.topicIds ?? []), ...tasks.value.map(task => task.topicId)]
+  const map = Object.values(knowledgeMaps).find(item => ids.every(id => item.topicIds.has(id)))
+  return MAP_ROUTES[map?.id ?? 'fullstack']
+})
 const currentTask = computed(() => [...tasks.value].filter(task => task.status === 'pending' || task.status === 'inProgress')
   .sort((a, b) => Number(b.status === 'inProgress') - Number(a.status === 'inProgress') ||
     a.date.localeCompare(b.date) || (a.order ?? 0) - (b.order ?? 0))[0])
@@ -51,6 +61,10 @@ const currentTask = computed(() => [...tasks.value].filter(task => task.status =
 function showToday() {
   todayHeading.value?.scrollIntoView({ block: 'center' })
   todayHeading.value?.focus({ preventScroll: true })
+}
+function closeWizard() {
+  wizard.value = undefined
+  if (route.query.goal) void router.replace({ query:{ ...route.query, goal:undefined } })
 }
 function openDay(date: string) {
   selectedDate.value = date
@@ -140,7 +154,7 @@ async function confirmRemove() {
     <AIPlannerPanel :plan="selected" :tasks="tasks" :editable="editable" @preview="wizard = { plan: selected, proposal: $event }" />
     <StudyDataTools />
 
-    <PlanningWizard v-if="wizard" v-bind="wizard" @close="wizard = undefined" />
+    <PlanningWizard v-if="wizard" v-bind="wizard" @close="closeWizard" />
     <PlanEditor v-if="planEditor" :plan="planEditor.plan" @close="planEditor = undefined" />
     <TaskEditor v-if="taskEditor" :plan-id="selected?.id" v-bind="taskEditor" @saved="showScheduledTask" @close="taskEditor = undefined" />
     <CompleteTask v-if="completing" :task="completing" @close="completing = undefined" />

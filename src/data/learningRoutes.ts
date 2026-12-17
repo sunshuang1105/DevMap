@@ -1,4 +1,5 @@
 import type { NavigationRoute, NavigationStage } from '../types/learningNavigation'
+import { expansionRoutes } from './expansionRoutes'
 
 function stage(id: number, title: string, ids: string, goal: string, criteria: string, modules?: string[]): NavigationStage {
   return { id: String(id), title, goal, criteria, ids: ids.split(',').filter(Boolean), modules, overview: id === 0 }
@@ -55,6 +56,7 @@ export const navigationRoutes: NavigationRoute[] = [
   { id:'node-api', label:'Node.js 后端开发', stages:node },
   { id:'fullstack-intro', label:'全栈开发入门', stages:full },
   { id:'ai-fullstack', label:'AI 全栈应用开发', stages:[...full.slice(0,8),{...full[9],ids:['sse','api-proxy','ai-streaming','conversation-history','tool-calling','rag']},full[8]] },
+  ...expansionRoutes,
   { id:'custom', label:'自定义学习目标', stages:[
     stage(0,'目标全貌','','了解选择的目标知识如何配合','能画出这些知识的分工和联系。'),
     stage(1,'打基础并深入','','按实际依赖深挖已选知识','能独立说明关键原理并用例子验证。'),

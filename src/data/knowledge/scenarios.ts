@@ -1,3 +1,5 @@
+import type { MapId } from './mapDefinitions'
+
 export interface ScenarioStep {
   title: string
   description: string
@@ -8,6 +10,7 @@ export interface Scenario {
   id: string
   title: string
   intro: string
+  map?: MapId
   steps: ScenarioStep[]
 }
 const step = (title: string, description: string, ids: string, branch?: string): ScenarioStep =>
@@ -82,5 +85,56 @@ export const scenarios: Scenario[] = [
     step('连接域名与 HTTPS','设置解析和证书，验证客户端信任及上游路径。','dns,ssl-certificate,https'),
     step('执行健康检查','验证进程就绪、应用端点与真实业务请求。','health-check,actuator,postman'),
     step('观察日志与服务监控','关注错误率与延迟，根据发布策略决定回滚或修复。','monitoring,observability,rollback'),
+  ] },
+  { id:'electron-files', map:'client', title:'Electron 调用本地文件系统', intro:'用一次文档导入观察页面如何经受控桥接调用操作系统。', steps:[
+    step('点击导入按钮','Vue 处理输入，在等待时更新界面状态。','vue-base,client-input-events'),
+    step('渲染进程发起请求','页面只调用预先公开的读文件方法。','electron-renderer,electron-preload'),
+    step('经过安全桥接','contextBridge 暴露窄接口，页面不能选择任意 IPC 渠道。','electron-bridge,electron-isolation'),
+    step('IPC 传到主进程','请求通过既定渠道送达，主进程校验发送者和参数。','electron-ipc,electron-ipc-main'),
+    step('读取用户选定文件','主进程处理选择器取消和文件权限，按约定传回文本或错误。','electron-file-access,client-picker,file-system'),
+    step('接收结果并更新界面','渲染层区分取消、读取失败与成功，再更新展示。','electron-ipc-renderer,client-ui-state'),
+  ] },
+  { id:'mobile-login', map:'client', title:'移动端应用登录', intro:'串起移动界面、HTTPS、后端身份验证和系统安全存储。', steps:[
+    step('输入并校验表单','界面检查必填字段，失败时保持焦点和输入上下文。','client-ui-state,forms,input-validation'),
+    step('提交 HTTPS 请求','处理取消、连接失败与应用错误，避免把密码放入 URL。','https,android-http,ios-urlsession'),
+    step('服务端验证身份','后端独立校验输入并按认证策略生成结果。','authentication,password-security'),
+    step('解析认证结果','区分无效凭据、权限不足与请求失败。','client-http-errors,token,authorization'),
+    step('保存并进入目标页','按系统能力安全保存必要凭据并替换登录页导航状态。','client-token,client-storage-security,client-navigation'),
+  ] },
+  { id:'agent-tool-call', map:'agent', title:'Agent 工具调用', intro:'跟踪一次模型建议如何被宿主校验并执行。', steps:[
+    step('接收任务','记录目标和允许访问的数据范围。','agent-goal,agent-autonomy'),
+    step('向模型提供工具描述','只传入任务可见的工具及 schema。','agent-tool-description,json-schema'),
+    step('生成调用建议','模型返回工具名、参数与调用标识。','tool-calling,agent-tool-selection'),
+    step('校验参数与权限','执行器验证字段、资源范围及副作用，必要时等待确认。','agent-tool-permission,agent-allowlist,human-confirmation'),
+    step('执行并回传','应用执行已登记工具，按调用标识回传结构化结果。','agent-tool-registry,agent-tool-result'),
+    step('继续处理或完成','模型依据结果继续建议，宿主检查步数和终止条件。','agent-loop,agent-step-budget'),
+  ] },
+  { id:'agent-multi-step', map:'agent', title:'Agent 多步骤任务', intro:'使用资料归档任务观察计划、执行、反馈与恢复。', steps:[
+    step('接收并拆解目标','将目标拆成可验收步骤并标记依赖。','agent-goal,agent-workflow-dag'),
+    step('获取当前步骤的上下文','按任务挑选资料、历史和授权信息。','context-engineering,agent-context-selection'),
+    step('执行当前任务','执行允许的操作，区分失败和无结果。','agent-loop,agent-tool-result'),
+    step('写入状态与检查点','保存结果引用和下一步，避免重复副作用。','agent-task-machine,agent-checkpoint'),
+    step('检查并调整计划','资料不足可有限重试，权限不足暂停等待确认。','agent-planning,agent-recovery'),
+    step('完成并交付','检查终止条件，核对结果与执行记录。','agent-step-budget,agent-trace'),
+  ] },
+  { id:'mcp-tool-call', map:'agent', title:'MCP 工具调用', intro:'观察 Agent 宿主如何通过客户端访问已授权的服务能力。', steps:[
+    step('应用选定连接','宿主管理用户身份和可用服务。','mcp-roles,mcp-authorization'),
+    step('客户端初始化与发现','协商版本、能力与连接方式并读取工具清单。','mcp-json-rpc,mcp-discovery,mcp-transports'),
+    step('服务端验证并执行','服务检查资源访问范围和参数，再调用获准能力。','mcp-tools,mcp-authorization'),
+    step('返回结果并继续','客户端把结构化结果交回应用，应用验证后继续任务。','agent-tool-result,agent-loop'),
+  ] },
+  { id:'coding-agent-flow', map:'agent', title:'Coding Agent 修改与验证', intro:'在指定练习目录，完成分析、修改、验证与摘要。', steps:[
+    step('接收需求并查看项目','读取项目级指引并定位入口。','coding-agent,coding-context,coding-project-instructions'),
+    step('搜索代码并制定方案','说明要改的文件、预期行为与测试。','coding-search,agent-planning'),
+    step('核对权限后编辑','按工作区限制和用户确认应用补丁。','coding-sandbox,human-confirmation,coding-edit'),
+    step('运行测试并观察结果','查阅日志，验证实际入口与失败路径。','coding-terminal,coding-verification'),
+    step('审查修改并返回摘要','给出实际变更及可核对的验证结果。','coding-audit,git,agent-trace'),
+  ] },
+  { id:'rag-qa', map:'agent', title:'RAG 知识问答', intro:'从用户问题到可验证的答案和引用来源。', steps:[
+    step('接收并处理问题','保留原始问题并补足检索所需语义。','rag-query-rewrite,context-engineering'),
+    step('检索有权访问的候选','按权限从索引查找可用材料。','vector-search,rag-hybrid,rag-access'),
+    step('筛选并重排证据','保留可靠候选和文档位置。','rag-reranking,rag-cleaning'),
+    step('构建上下文并生成','把证据作为资料交给模型，缺证据时说明限制。','rag,agent-instruction-order'),
+    step('验证并展示引用','将模型使用的引用映射到实际原文与适用版本。','rag-citations,rag-quality'),
   ] },
 ]

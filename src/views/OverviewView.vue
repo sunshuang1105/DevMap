@@ -34,7 +34,7 @@ const currentTasks = computed(() => study.tasks.filter(task => task.planId === c
 </script>
 
 <template>
-  <PageIntro title="首页概览" description="查看全栈知识库、三张地图与当前学习路线。">
+  <PageIntro title="首页概览" description="查看五张知识地图、共享知识库与当前学习路线。">
     <RouterLink class="primary-button" :to="{ name: 'map' }"><Map :size="17" />打开前端地图</RouterLink>
   </PageIntro>
   <StatGrid :items="stats" />
